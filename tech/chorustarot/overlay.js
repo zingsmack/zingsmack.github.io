@@ -1,5 +1,5 @@
 import {connect} from "./common.js";
-import {Reading} from "./reading.js";
+import {Reading} from "./reading.js?v=clear2";
 import {epochFor,unpack} from "./protocol.js";
 import {Stage as S} from "./settings.js";
 

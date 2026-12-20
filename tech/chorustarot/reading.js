@@ -61,12 +61,11 @@ export class Reading {
   }
   async run(action,timings) {
     if(action==="deal") return this.load(false,timings);
-    if(action==="reset") return this.load();
     const from=this.stage;
     if(action==="go" && from>S.OUTRO) return;
     const signal=this.cancel();
     try {
-      if(action==="hide") return this.commit(S.HIDDEN);
+      if(action==="hide" || action==="reset") return this.commit(S.HIDDEN);
       if(from===S.OUTRO) return this.commit(S.ENDED);
       this.stage=S.RUNNING;
       if(from===S.THREE) await outro(this.cards,timings,signal);

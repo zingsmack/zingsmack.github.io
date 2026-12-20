@@ -78,7 +78,7 @@ $("practice").onclick=()=>{
   if(practice) return closePractice();
   const frame=document.createElement("iframe");
   frame.title="Local rehearsal";
-  frame.src="index.html";
+  frame.src="index.html?v=clear2";
   frame.onload=()=>{
     if(room || !frame.isConnected) return;
     practice=frame.contentWindow.rehearsal;
@@ -117,7 +117,8 @@ async function send(action) {
   }
 }
 $("go").onclick=()=>send("go");
-$("reset").onclick=()=>{if(confirm("End this reading and clear the overlay until you press New Reading?")) send("reset");};
+// Older sources redeal on "reset", but all versions support "hide".
+$("reset").onclick=()=>{if(confirm("End this reading and clear the overlay until you press New Reading?")) send("hide");};
 $("new").onclick=()=>send("deal");
 $("hide").onclick=()=>send("hide");
 setupMidi(()=>send("go"));
@@ -175,7 +176,7 @@ async function init() {
     try { await pair.set(id()); } catch { info("Pairing refused. Check your controller UID."); }
   };
   $("copy").onclick = async () => {
-    const url = new URL("index.html", location.href);
+    const url = new URL("index.html?v=clear2", location.href);
     url.hash = key;
     try { await navigator.clipboard.writeText(url.href); info("Private overlay URL copied."); }
     catch { prompt("Copy the private overlay URL",url.href); }
