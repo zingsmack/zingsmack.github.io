@@ -9,12 +9,12 @@ export const epochFor = stage => "ca7" + stage.toString(16) + randomHex(16);
 export const stageOf = epoch => /^ca7[0-9a][0-9a-f]{32}$/.test(epoch) ? parseInt(epoch[3],16) : null;
 
 export function commandId(action, timings) {
-  const prefix = {go:"c1",reset:"c2",hide:"c3"}[action];
+  const prefix = {go:"c1",reset:"c2",hide:"c3",deal:"c4"}[action];
   return prefix + Object.keys(sliders).map(k => Math.round(timings[k]/25).toString(16).padStart(2,"0")).join("") + randomHex(10);
 }
 export function unpack(c) {
-  if (!/^c[123][0-9a-f]{34}$/.test(c.id)) return;
-  const action = [null,"go","reset","hide"][c.id[1]];
+  if (!/^c[1234][0-9a-f]{34}$/.test(c.id)) return;
+  const action = [null,"go","reset","hide","deal"][c.id[1]];
   if (c.type !== (action === "go" ? "go" : "reset")) return;
   const timings = {};
   let pos = 2;

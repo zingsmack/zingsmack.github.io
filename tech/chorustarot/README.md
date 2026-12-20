@@ -14,6 +14,8 @@ The existing Chorus Tarot Firebase configuration, database rules, pairing URL an
 
 ## Timing and sound
 
+**New Reading** plays the opening automatically. Gold sparkles gather into a large card back, which shrinks to the middle before two backs slide out to the left and right. The opening uses Visual delay, Gold dissolve and two Move & return intervals (3.9 seconds by default after loading). Wait for **Next · Reveal first card**. Reset still deals immediately after loading, and refreshing a saved spread skips the opening.
+
 Expand **Animation timings**. Values are milliseconds, saved in this controller browser, and applied on the next cue. Visual delay postpones the start of a reveal or outro. It cannot compensate for a picture that is already late. In that case delay the sound in Ableton. The rest of the motion settings, card sizes, placement and particle count are in [settings.js](settings.js). Default reveal time is 6.3 seconds plus delay. Keep the source active to avoid browser frame throttling.
 
 For parallel sound, enable the MPD18 as an input in Ableton Live and map the same note to the intended sound. The browser only listens and does no MIDI forwarding. Test both on the actual Mac and driver. Ignored repeat hits in the browser can still trigger Ableton independently.

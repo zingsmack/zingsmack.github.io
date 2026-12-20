@@ -110,7 +110,26 @@ export async function reveal(cards,images,i,timing,signal) {
   el.style.zIndex="";
 }
 
-async function dissolve(el,ms,signal) {
+export async function loadoutAnim(cards,timing,signal) {
+  const [left,centre,right]=cards;
+  left.hidden=right.hidden=true;
+  centre.style.zIndex=1;
+  centre.style.opacity=0;
+  place(centre,0,d.finaleWidth);
+  await tween(timing.delay,signal);
+  await dissolve(centre,timing.dissolve,signal,true);
+  await tween(timing.travel,signal,t=>
+    place(centre,0,mix(d.finaleWidth,d.slotWidth,ease(t))));
+  left.hidden=right.hidden=false;
+  await tween(timing.travel,signal,t=>{
+    const x=d.spacing*ease(t);
+    place(left,-x,d.slotWidth);
+    place(right,x,d.slotWidth);
+  });
+  centre.style.zIndex="";
+}
+
+async function dissolve(el,ms,signal,reverse=false) {
   const dust=canvas(1080,1920), ctx=dust.getContext("2d");
   dust.className="dust";
   stage.append(dust);
@@ -125,7 +144,8 @@ async function dissolve(el,ms,signal) {
   gradient.addColorStop(0,"#fff7c6");gradient.addColorStop(.24,"#ffd377");
   gradient.addColorStop(.45,"#e7a63f80");gradient.addColorStop(1,"#e7a63f00");
   g.fillStyle=gradient;g.fillRect(0,0,32,32);
-  await tween(ms,signal,t=>{
+  await tween(ms,signal,progress=>{
+    const t=reverse ? 1-progress : progress;
     el.style.opacity=1-ease(clamp((t-.06)/.51));
     ctx.clearRect(0,0,1080,1920);
     for(const p of motes) {
@@ -138,7 +158,8 @@ async function dissolve(el,ms,signal) {
       ctx.drawImage(glitter,x-size/2,y-size/2,size,size);
     }
   });
-  clear();
+  dust.remove();
+  if(!reverse) clear();
 }
 export async function outro(cards,timing,signal) {
   await tween(timing.delay,signal);

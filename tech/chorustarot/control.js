@@ -40,8 +40,8 @@ function render() {
   $("status").textContent=ready() ? "Overlay connected" : "Overlay offline";
   $("status").classList.toggle("on",!!ready());
   $("mode").textContent=practice ? "REHEARSAL" : "LIVE READING";
-  const action=pending?.action || (state.command && unpack(state.command)?.action);
-  const running=action==="reset" ? "Dealing cards" : action==="hide" ? "Hiding overlay" :
+  const action=localBusy?.action || pending?.action || (state.command && unpack(state.command)?.action);
+  const running=action==="reset" || action==="deal" ? "Dealing cards" : action==="hide" ? "Hiding overlay" :
     ["Revealing first card","Revealing second card","Revealing third card","Playing outro","Ending reading"][stage];
   const label=stage===null ? "Waiting for overlay" :
     busy && stage!==S.LOADING ? running || "In progress" : titles[stage];
@@ -95,11 +95,11 @@ async function send(action) {
   feedback("");
   const token=commandId(action,timings);
   if(practice) {
-    localBusy=token;
+    localBusy={token,action};
     const task=practice.run(action,{...timings});
     render();
     await task;
-    if(localBusy===token) localBusy=false;
+    if(localBusy?.token===token) localBusy=false;
     render();
     return;
   }
@@ -118,7 +118,7 @@ async function send(action) {
 }
 $("go").onclick=()=>send("go");
 $("reset").onclick=()=>{if(confirm("Stop this reading and deal three new cards?")) send("reset");};
-$("new").onclick=()=>send("reset");
+$("new").onclick=()=>send("deal");
 $("hide").onclick=()=>send("hide");
 setupMidi(()=>send("go"));
 setInterval(render,300);

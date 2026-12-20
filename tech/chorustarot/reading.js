@@ -1,6 +1,6 @@
 import {Stage as S} from "./settings.js";
 import {BeginLoadout} from "./deck.js";
-import {prepare,spread,clear,reveal,outro} from "./film.js";
+import {prepare,spread,clear,reveal,outro,loadoutAnim} from "./film.js";
 
 // A refresh restores only a committed tableau, never an in-flight animation.
 export class Reading {
@@ -23,7 +23,7 @@ export class Reading {
     localStorage.setItem(this.storageKey,JSON.stringify({stage,names:this.names}));
     this.stage=stage;
   }
-  async load(restore=false) {
+  async load(restore=false,opening) {
     const signal=this.cancel();
     clear();
     this.stage=S.LOADING;
@@ -41,6 +41,11 @@ export class Reading {
       this.names=deck.names;
       this.images=deck.images;
       this.cards=spread(this.images,count);
+      if(opening) {
+        this.stage=S.RUNNING;
+        await loadoutAnim(this.cards,opening,signal);
+        signal.throwIfAborted();
+      }
       this.commit(count);
     } catch(e) {
       if(!signal.aborted) {
@@ -50,6 +55,7 @@ export class Reading {
     }
   }
   async run(action,timings) {
+    if(action==="deal") return this.load(false,timings);
     if(action==="reset") return this.load();
     const from=this.stage;
     if(action==="go" && from>S.OUTRO) return;
