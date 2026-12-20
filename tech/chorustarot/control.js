@@ -1,55 +1,128 @@
-import { $, configured, connect, id, animate, reset } from "./common.js";
+import { $,configured,connect,id } from "./common.js";
 import { setupMidi } from "./midi.js";
+import { Stage as S,titles,next,sliders,defaults } from "./settings.js";
+import { commandId,stageOf,unpack } from "./protocol.js";
 
-let room, key, lease, online = false, state = {}, pending, now = Date.now;
-const feedback = text => $("feedback").textContent = text;
-const info = text => $("info").textContent = text;
+let room,key,lease,online=false,state={},pending,now=Date.now;
+let practice,localBusy=false;
+const feedback=text=>$("feedback").textContent=text;
+const info=text=>$("info").textContent=text;
+const timings={...defaults};
+const saved=JSON.parse(localStorage.getItem("chorus.timings") || "{}");
+for(const [k,[name,initial,min,max]] of Object.entries(sliders)) {
+  const label=document.createElement("label"), out=document.createElement("output");
+  const input=Object.assign(document.createElement("input"),{type:"range",min,max,step:25,id:k,value:saved[k]??initial});
+  label.append(name,out,input);
+  $("timings").append(label);
+  input.oninput=()=>{
+    timings[k]=Number(input.value);
+    out.textContent=timings[k]+" ms";
+    localStorage.setItem("chorus.timings",JSON.stringify(timings));
+  };
+  input.oninput();
+}
+$("defaults").onclick=()=>{for(const k in defaults){$(k).value=defaults[k];$(k).oninput();}};
 function ready() {
-  return online && lease && room && state.pulse && now()-state.pulse.at < 12000;
+  return online && lease && room && state.pulse && now()-state.pulse.at<12000 && stageOf(state.pulse.epoch)!==null;
+}
+function current() {
+  return practice ? practice.stage : ready() ? stageOf(state.pulse.epoch) : null;
 }
 function locked() {
-  const c = state.command;
-  return pending || (c && c.id !== state.ack?.id && c.epoch === state.pulse?.epoch && now()-c.at < 9000);
+  const c=state.command;
+  return localBusy || pending || (c && c.epoch===state.pulse?.epoch && now()-c.at<45000);
 }
 function render() {
-  $("status").textContent = !room ? "Preview only" : !online ? "Disconnected" :
-    !ready() ? "Waiting for overlay" : locked() ? "In progress" : "Overlay connected";
-  $("go").disabled = !!locked() || (!!room && !ready());
-  $("reset").disabled = !!room && !ready();
-  $("copy").disabled = !key;
-  $("rotate").disabled = !online;
+  const stage=current(), busy=!!locked() || stage===S.RUNNING;
+  const active=!!practice || !!ready();
+  $("firebase").textContent=online ? "Firebase connected" : "Firebase offline";
+  $("firebase").classList.toggle("on",online);
+  $("status").textContent=ready() ? "Overlay connected" : "Overlay offline";
+  $("status").classList.toggle("on",!!ready());
+  $("mode").textContent=practice ? "REHEARSAL" : "LIVE READING";
+  const action=pending?.action || (state.command && unpack(state.command)?.action);
+  const running=action==="reset" ? "Dealing cards" : action==="hide" ? "Hiding overlay" :
+    ["Revealing first card","Revealing second card","Revealing third card","Playing outro","Ending reading"][stage];
+  const label=stage===null ? "Waiting for overlay" :
+    busy && stage!==S.LOADING ? running || "In progress" : titles[stage];
+  if($("stageName").textContent!==label) $("stageName").textContent=label;
+  $("go").disabled=!active || busy || !next[stage];
+  $("go").textContent=busy ? "Please wait…" : next[stage] ? "Next · "+next[stage] : "Next";
+  $("reset").disabled=$("hide").disabled=!active;
+  $("new").disabled=!active || busy || stage===S.LOADING;
+  $("copy").disabled=!key;
+  $("rotate").disabled=!online || !lease;
+  $("practice").hidden=!!room;
+  $("table").classList.toggle("empty",stage===null || stage>=S.OUTRO);
+  document.querySelectorAll("#table i").forEach((el,i)=>{
+    el.classList.toggle("shown",stage!==null && i<stage && stage<=S.THREE);
+    el.classList.toggle("active",busy && i===stage);
+  });
+  document.querySelectorAll(".track b").forEach((el,i)=>el.classList.toggle("done",stage<=5 && i<stage));
+  if(stage===S.INVALID) feedback("Fewer than three usable cards or a saved card is missing. Check frontfaces and start a new reading.");
+  if(stage===S.ERROR) feedback("Check artwork, browser storage and network, then reset.");
+  if(stage===S.ENDED || stage===S.HIDDEN) feedback("The overlay is clear. Choose New Reading to deal again.");
 }
-function clear() {
-  pending = null;
-  reset();
+function clear(){pending=null;render();}
+function closePractice(){
+  practice=null;
+  localBusy=false;
+  $("rehearsal").replaceChildren();
+  $("rehearsal").hidden=true;
+  $("table").hidden=false;
+  $("practice").textContent="Open local rehearsal";
+  feedback("");
   render();
 }
-async function send(type) {
-  if ((type === "go" && locked()) || (room && !ready())) return;
-  const token = id();
-  pending = token;
-  render();
-  if (type === "reset") reset();
-  if (!room) {
-    if (type === "go") await animate();
-    if (pending === token) { clear(); feedback("Preview ready."); }
+$("practice").onclick=()=>{
+  if(practice) return closePractice();
+  const frame=document.createElement("iframe");
+  frame.title="Local rehearsal";
+  frame.src="index.html";
+  frame.onload=()=>{
+    if(room || !frame.isConnected) return;
+    practice=frame.contentWindow.rehearsal;
+    $("practice").textContent="Close local rehearsal";
+    render();
+  };
+  $("rehearsal").replaceChildren(frame);
+  $("rehearsal").hidden=false;
+  $("table").hidden=true;
+};
+async function send(action) {
+  const stage=current();
+  if(stage===null || (action==="go" && (locked() || !next[stage]))) return;
+  feedback("");
+  const token=commandId(action,timings);
+  if(practice) {
+    localBusy=token;
+    const task=practice.run(action,{...timings});
+    render();
+    await task;
+    if(localBusy===token) localBusy=false;
+    render();
     return;
   }
-  feedback("Waiting for acknowledgement…");
-  setTimeout(() => {
-    if (pending === token) { clear(); feedback("No acknowledgement. Check the overlay."); }
-  }, 9000);
+  const epoch=state.pulse.epoch;
+  pending={id:token,epoch,action};
+  render();
+  feedback("Waiting for overlay…");
+  setTimeout(()=>{
+    if(pending?.id===token){clear();feedback("No acknowledgement. Check the source before resetting.");}
+  },45000);
   try {
-    await room.child("command").set({type, id:token, at:now(), epoch:state.pulse.epoch, lease});
-    if (type === "go" && pending === token) animate();
+    await room.child("command").set({type:action==="go"?"go":"reset",id:token,at:now(),epoch,lease});
   } catch {
-    if (pending === token) { clear(); feedback("Command refused. Check connection and rules."); }
+    if(pending?.id===token){clear();feedback("Command refused. Check the connection.");}
   }
 }
-$("go").onclick = () => send("go");
-$("reset").onclick = () => send("reset");
-setupMidi(() => send("go"));
-setInterval(render, 500);
+$("go").onclick=()=>send("go");
+$("reset").onclick=()=>{if(confirm("Stop this reading and deal three new cards?")) send("reset");};
+$("new").onclick=()=>send("reset");
+$("hide").onclick=()=>send("hide");
+setupMidi(()=>send("go"));
+setInterval(render,300);
+render();
 
 async function init() {
   info("Connecting to Firebase…");
@@ -84,15 +157,16 @@ async function init() {
     state = {};
     room = key ? db.ref("live/" + key) : null;
     clear();
-    $("mode").textContent = room ? "CONTROLLER PREVIEW" : "LOCAL PREVIEW";
+    if(room) closePractice();
     info(key ? "Paste the private overlay URL into one LIVE Studio browser source." : "Choose New pairing to create your private URL.");
     if (!room) return;
     room.on("value", snap => {
       state = snap.val() || {};
-      if (pending && state.ack?.id === pending) {
+      if (pending && state.ack?.id === pending.id) {
         clear();
         feedback("Overlay acknowledged the command.");
       }
+      if(pending && pending.epoch !== state.pulse?.epoch) clear();
       render();
     }, () => { online = false; clear(); info("Access denied. Check your Firebase rules."); });
   }
@@ -125,7 +199,7 @@ async function init() {
     $("login").hidden = !!user;
     $("session").hidden = !user;
     pair.off();
-    if (!user) { info("Sign in to control the live overlay."); return; }
+    if (!user) { room?.off(); room=null; key=null; state={}; clear(); info("Sign in to control the live overlay."); return; }
     pair.on("value", watch, () => info("Access denied. Check the controller UID in the database rules."));
   });
 }

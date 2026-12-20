@@ -1,15 +1,33 @@
-# Phase 1 test checklist
+# Chorus Tarot · Rehearsal checklist
 
-Use a private rehearsal scene before broadcasting.
+Use an off-air scene. Keep the private source URL out of screen captures.
 
-- [ ] Open control.html in Chrome or Edge. With no Firebase configured, Activate flips the preview once. Reset immediately restores the initial size and orientation.
-- [ ] Load index.html over moving video at 1080 × 1920. Only the centred back is visible. Check the edges during enlargement and verify that the background stays transparent.
-- [ ] Deny MIDI permission. Manual control still works. Allow permission and select the MPD18. Learn C♯1. Learning does not activate the card.
-- [ ] Test a different pad, channel, device, Note Off and Note On with velocity zero. None should activate. One assigned positive hit should flip once. Rapid repeat hits during the flip should be ignored.
-- [ ] Disconnect and reconnect USB. Check status, refresh the input, confirm the assignment and relearn if needed.
-- [ ] Sign in with the designated controller, create a pairing and paste it directly into LIVE Studio. Check connected status. Test both manual and MIDI activation and confirm acknowledgements.
-- [ ] Reset mid-flip. Check that the old animation cannot finish over the reset. Trigger a new flip.
-- [ ] Reload the source after a flip. Disconnect each side in turn and reconnect. Confirm there is no replay and a fresh activation works. A disconnected controller should not send a live trigger.
-- [ ] In the Firebase Rules Playground or emulator, deny unauthenticated reads and writes, another password user's commands, another anonymous UID's session read or takeover, overlay command writes, wrong acknowledgement IDs, invalid leases, expired timestamps and unrecognised fields.
-- [ ] Rotate the pairing. The old URL cannot receive new commands. If browser storage is cleared, pair again.
-- [ ] Check the existing Wordfade page, card art and eye-open.png still load. Confirm the deployed diff only adds Phase 1 files.
+## Start and controller
+
+- [ ] Reload the signed-in controller and the existing paired source. Check both connection indicators. Confirm anonymous clients cannot control the overlay or claim an already paired session.
+- [ ] At 1080 × 1920 and a smaller portrait size, check three identical, evenly spaced backs over moving video. No labels, controls or background should appear on air.
+- [ ] Try the phone in portrait. Check Next, New Reading, Reset confirmation, Emergency Hide, connection status and timing sliders without horizontal scrolling.
+- [ ] Before signing in, try local rehearsal. Confirm it cannot advance the live source.
+
+## Cues
+
+- [ ] Set delay to zero. Cue each position separately. Verify 750 ms travel, 1 s anticipation, 800 ms flip, upright face for 3 s and 750 ms return. Check three different images and indefinite pauses. Check earlier cards remain in place.
+- [ ] Trigger repeatedly during travel, flip and hold. Only one card advances. Check another cue works after acknowledgement.
+- [ ] On cue four check the stack, turn, one-second pause, zoom, six aligned eyes, two orbits, single wink, fine gold burst and complete transparency. Check the ankh and borders remain stationary.
+- [ ] Cue five, reload, and strike again. The display must stay empty. Start two further readings and check that each has three distinct cards.
+- [ ] Change the timing controls and visual delay. Check the next activation uses them and restore defaults.
+
+## Interruptions and deck
+
+- [ ] Cancel Reset, then confirm it mid-reveal. Check there is one fresh spread with no old animation callbacks. Hide mid-orbit and mid-dissolve. Check the source stays clear after refresh.
+- [ ] Reload after each reveal. Check identities and positions. Reload mid-cue and verify the last completed spread returns without auto-advancing.
+- [ ] Disconnect each side and reconnect. Verify Next locks offline, expired commands do not replay and a new trigger works after a fresh heartbeat.
+- [ ] In a test copy, include a broken image and missing filename. Verify replacement, then leave only two valid cards. Expect a controller error and no visible reading. Restore the deck and redeal.
+- [ ] Upload a descriptively named image in a test copy, verify discovery, then block the GitHub listing and verify snapshot fallback.
+
+## Hardware and broadcast checks
+
+- [ ] On the actual Mac select the MPD18. Learn C♯1. Learning, releases, velocity zero, other notes, channels and devices must not trigger. Check rapid presses, unplug/replug and saved assignment.
+- [ ] Run Ableton Live with the same device. Confirm both receive the assigned hit, check sound sync on a recording and adjust delay. Verify manual operation with MIDI permission denied.
+- [ ] Test the full reading in TikTok LIVE Studio over real video. Check source persistence, transparency, frame pacing and audio. Test the LIVE Studio source visibility shortcut as the offline fallback.
+- [ ] Confirm Wordfade and the original artwork still load.

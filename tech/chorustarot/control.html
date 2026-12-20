@@ -6,26 +6,26 @@
 <title>Chorus Tarot · Control</title>
 <link rel="stylesheet" href="control.css">
 <main>
-<header><div><small>CHORUS TAROT</small><h1>Live control</h1></div><output id="status">Preview only</output></header>
+<header>
+<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M6 32Q32 6 58 32Q32 58 6 32ZM32 3v12m0 34v12M12 12l8 9m24 22 8 9M12 52l8-9m24-22 8-9"/><circle cx="32" cy="32" r="9"/></svg>
+<div><h1>Chorus Tarot</h1><small>LIVE CONTROL</small></div></div>
+<div class="status"><span id="firebase">Firebase · Connecting</span><span id="status">Overlay · Offline</span></div>
+</header>
 <div class="layout">
-<section class="preview">
-<img id="card" src="backfaces/backface.png" alt="Tarot card back">
-<small id="mode">LOCAL PREVIEW</small>
+<section class="show">
+<div class="row top"><small id="mode">READING</small><button id="hide">Emergency Hide</button></div>
+<div id="table" aria-hidden="true"><i>I</i><i>II</i><i>III</i></div>
+<div id="rehearsal" hidden></div>
+<h2 id="stageName" aria-live="polite">Waiting for overlay</h2>
+<div class="track" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+<button class="gold" id="go" disabled>Next</button>
+<div class="row actions"><button id="new">New Reading</button><button id="reset">Reset</button></div>
+<p role="status" id="feedback"></p>
 </section>
-<div class="controls">
+<aside>
 <section>
-<h2>Card</h2>
-<div class="row"><button class="gold" id="go">Activate</button><button id="reset">Reset</button></div>
-<p role="status" id="feedback">Ready for a test flip.</p>
-</section>
-<section>
-<h2>MIDI input</h2>
-<div class="row"><select aria-label="MIDI input" id="input"><option>Choose input</option></select><button id="midi">Connect</button></div>
-<div class="row"><button id="learn">MIDI Learn</button><span id="note"></span></div>
-</section>
-<section>
-<h2>Overlay connection</h2>
-<p id="info">Preview works offline once loaded. <a href="README.md">Set up Firebase</a> to connect LIVE Studio.</p>
+<h3>Overlay connection</h3>
+<p id="info">Connecting to Firebase…</p>
 <form hidden id="login">
 <input type="email" required autocomplete="username" placeholder="Controller email" aria-label="Controller email" id="email">
 <input type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" id="password">
@@ -33,10 +33,19 @@
 </form>
 <div id="session" hidden>
 <div class="row"><button id="copy">Copy overlay URL</button><button id="rotate">New pairing</button></div>
-<button id="logout">Sign out</button>
+<button class="link" id="logout">Sign out</button>
 </div>
+<button id="practice" class="link">Open local rehearsal</button>
 </section>
-</div>
+<section>
+<h3>MIDI input</h3>
+<div class="row"><select aria-label="MIDI input" id="input"><option>Choose input</option></select><button id="midi">Connect</button></div>
+<div class="row"><button id="learn">MIDI Learn</button><span id="note"></span></div>
+</section>
+<section><details><summary>Animation timings</summary>
+<div id="timings"></div><button id="defaults" class="link">Restore defaults</button>
+</details></section>
+</aside>
 </div>
 </main>
 <script type="module" src="control.js"></script>
