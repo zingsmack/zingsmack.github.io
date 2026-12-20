@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Chorus Tarot · Control</title>
+<link rel="stylesheet" href="control.css">
+<main>
+<header><div><small>CHORUS TAROT</small><h1>Live control</h1></div><output id="status">Preview only</output></header>
+<div class="layout">
+<section class="preview">
+<img id="card" src="backfaces/backface.png" alt="Tarot card back">
+<small id="mode">LOCAL PREVIEW</small>
+</section>
+<div class="controls">
+<section>
+<h2>Card</h2>
+<div class="row"><button class="gold" id="go">Activate</button><button id="reset">Reset</button></div>
+<p role="status" id="feedback">Ready for a test flip.</p>
+</section>
+<section>
+<h2>MIDI input</h2>
+<div class="row"><select aria-label="MIDI input" id="input"><option>Choose input</option></select><button id="midi">Connect</button></div>
+<div class="row"><button id="learn">MIDI Learn</button><span id="note"></span></div>
+</section>
+<section>
+<h2>Overlay connection</h2>
+<p id="info">Preview works offline once loaded. <a href="README.md">Set up Firebase</a> to connect LIVE Studio.</p>
+<form hidden id="login">
+<input type="email" required autocomplete="username" placeholder="Controller email" aria-label="Controller email" id="email">
+<input type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" id="password">
+<button>Sign in</button>
+</form>
+<div id="session" hidden>
+<div class="row"><button id="copy">Copy overlay URL</button><button id="rotate">New pairing</button></div>
+<button id="logout">Sign out</button>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script type="module" src="control.js"></script>
+</html>

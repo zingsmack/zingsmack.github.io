@@ -1,0 +1,26 @@
+* { box-sizing:border-box }
+body { margin:0; background:#071718; color:#f5eedb; font:16px/1.5 system-ui,sans-serif }
+main { width:min(960px,92%); margin:5vh auto }
+header,.row {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+header {justify-content:space-between; margin-bottom:24px}
+small {font:bold 12px system-ui; letter-spacing:.22em; color:#ebbb64}
+h1,h2 {font:normal 48px Georgia,serif; margin:4px 0}
+h2 {font-size:26px; margin:0 0 16px}
+.layout {display:grid;grid-template-columns: 42fr 58fr;gap:24px}
+section {background:#102727; border:1px solid #304443; border-radius:16px; padding:24px}
+.preview {position:relative;display:grid;place-items:center; background:radial-gradient(#154344,#081c1c);min-height:380px}
+.preview small {position:absolute;bottom:20px}
+img {width:min(70%,25vh);border-radius:6% / 4%;box-shadow:0 16px 36px #0006}
+.controls { display:grid;gap:14px }
+button,select,input,output {background:#193633; color:inherit; border:1px solid #46635b; border-radius:9px; font:inherit; padding:11px 15px; max-width:100%}
+button {cursor:pointer;font-weight:600}
+button:hover:enabled {border-color:#efbd63}
+button:disabled {opacity:.48; cursor:default}
+.gold {background:#edbd68;color:#122321; flex:1}
+select {flex:1;min-width:135px}
+p,span,output {font-size:14px;color:#bccfc7}
+p {margin:12px 0 0}
+a {color:#efbd63}
+.row+.row,form,#session,#logout {margin-top:14px}
+input {width:100%;margin-bottom:10px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.preview{min-height:310px}img{width:136px}h1{font-size:38px}section{padding:18px}}
