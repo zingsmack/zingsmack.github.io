@@ -41,7 +41,7 @@ function render() {
   $("status").classList.toggle("on",!!ready());
   $("mode").textContent=practice ? "REHEARSAL" : "LIVE READING";
   const action=localBusy?.action || pending?.action || (state.command && unpack(state.command)?.action);
-  const running=action==="reset" || action==="deal" ? "Dealing cards" : action==="hide" ? "Hiding overlay" :
+  const running=action==="deal" ? "Dealing cards" : action==="hide" || action==="reset" ? "Hiding overlay" :
     ["Revealing first card","Revealing second card","Revealing third card","Playing outro","Ending reading"][stage];
   const label=stage===null ? "Waiting for overlay" :
     busy && stage!==S.LOADING ? running || "In progress" : titles[stage];
@@ -61,7 +61,7 @@ function render() {
   document.querySelectorAll(".track b").forEach((el,i)=>el.classList.toggle("done",stage<=5 && i<stage));
   if(stage===S.INVALID) feedback("Fewer than three usable cards or a saved card is missing. Check frontfaces and start a new reading.");
   if(stage===S.ERROR) feedback("Check artwork, browser storage and network, then reset.");
-  if(stage===S.ENDED || stage===S.HIDDEN) feedback("The overlay is clear. Choose New Reading to deal again.");
+  if(!busy && (stage===S.ENDED || stage===S.HIDDEN)) feedback("The overlay is clear. Choose New Reading to begin.");
 }
 function clear(){pending=null;render();}
 function closePractice(){
@@ -117,7 +117,7 @@ async function send(action) {
   }
 }
 $("go").onclick=()=>send("go");
-$("reset").onclick=()=>{if(confirm("Stop this reading and deal three new cards?")) send("reset");};
+$("reset").onclick=()=>{if(confirm("End this reading and clear the overlay until you press New Reading?")) send("reset");};
 $("new").onclick=()=>send("deal");
 $("hide").onclick=()=>send("hide");
 setupMidi(()=>send("go"));

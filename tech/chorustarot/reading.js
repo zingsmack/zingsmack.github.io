@@ -20,7 +20,7 @@ export class Reading {
       this.cards=[];
       clear();
     }
-    localStorage.setItem(this.storageKey,JSON.stringify({stage,names:this.names}));
+    localStorage.setItem(this.storageKey,JSON.stringify({stage,names:this.names,dealt:stage===S.DEALT}));
     this.stage=stage;
   }
   async load(restore=false,opening) {
@@ -29,6 +29,11 @@ export class Reading {
     this.stage=S.LOADING;
     try {
       const saved=restore && JSON.parse(localStorage.getItem(this.storageKey));
+      // Older versions also saved an automatic deal before New Reading.
+      if(!opening && (!saved || (saved.stage===S.DEALT && !saved.dealt))) {
+        this.commit(S.HIDDEN);
+        return;
+      }
       if(saved && [S.OUTRO,S.ENDED,S.HIDDEN].includes(saved.stage)) {
         this.commit(saved.stage);
         return;

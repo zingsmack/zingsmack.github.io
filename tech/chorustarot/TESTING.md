@@ -5,7 +5,7 @@ Use an off-air scene. Keep the private source URL out of screen captures.
 ## Start and controller
 
 - [ ] Reload the signed-in controller and the existing paired source. Check both connection indicators. Confirm anonymous clients cannot control the overlay or claim an already paired session.
-- [ ] At 1080 × 1920 and a smaller portrait size, check three identical, evenly spaced backs over moving video. No labels, controls or background should appear on air.
+- [ ] At 1080 × 1920 and a smaller portrait size, check that first load is transparent. Press New Reading and check three identical, evenly spaced backs over moving video. No labels, controls or background should appear on air.
 - [ ] Try the phone in portrait. Check Next, New Reading, Reset confirmation, Emergency Hide, connection status and timing sliders without horizontal scrolling.
 - [ ] Before signing in, try local rehearsal. Confirm it cannot advance the live source.
 
@@ -19,7 +19,7 @@ Use an off-air scene. Keep the private source URL out of screen captures.
 
 ## Interruptions and deck
 
-- [ ] Cancel Reset, then confirm it mid-reveal. Check there is one fresh spread with no old animation callbacks. Hide mid-orbit and mid-dissolve. Check the source stays clear after refresh.
+- [ ] Cancel Reset, then confirm it mid-reveal. Check the overlay stays clear until New Reading and Next is disabled. Hide mid-orbit and mid-dissolve. Check the source stays clear after refresh.
 - [ ] Reload after each reveal. Check identities and positions. Reload mid-cue and verify the last completed spread returns without auto-advancing.
 - [ ] Disconnect each side and reconnect. Verify Next locks offline, expired commands do not replay and a new trigger works after a fresh heartbeat.
 - [ ] In a test copy, include a broken image and missing filename. Verify replacement, then leave only two valid cards. Expect a controller error and no visible reading. Restore the deck and redeal.

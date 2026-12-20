@@ -6,15 +6,15 @@
 
 The existing Chorus Tarot Firebase configuration, database rules, pairing URL and learned MIDI mapping still apply. Reload **both** the controller and the LIVE Studio source after upgrading. Do not replace working database rules with the placeholder template.
 
-1. Sign in to the controller on a phone or desktop. Leave the full private URL in one visible browser source at 1080 × 1920. Wait for **Firebase connected**, **Overlay connected** and **Cards dealt**. The phone needs no MIDI permission.
+1. Sign in to the controller on a phone or desktop. Leave the full private URL in one visible browser source at 1080 × 1920. Wait for **Firebase connected**, **Overlay connected** and **Overlay hidden** on a fresh start. Press **New Reading** to begin. The phone needs no MIDI permission.
 2. Use **Next** or the learned pad once per cue. The first three cues reveal the left, middle and right cards. Each holds at full size for three seconds, then returns. Pause as long as you like between cues.
-3. The fourth cue stacks the spread, turns it over, spins the eyes twice, winks and dissolves to transparency. The fifth ends the reading and keeps the source clear. Further pad strikes do nothing until you choose **New Reading** or confirm **Reset**.
-4. **New Reading** deals a fresh random spread. **Reset** can interrupt an animation and asks for confirmation before redealing. **Emergency Hide** immediately clears the connected overlay without confirmation. If the network is down, hide the source in LIVE Studio itself.
+3. The fourth cue stacks the spread, turns it over, spins the eyes twice, winks and dissolves to transparency. The fifth ends the reading and keeps the source clear. Further pad strikes do nothing until you choose **New Reading**.
+4. **New Reading** deals a fresh random spread. **Reset** can interrupt an animation and asks for confirmation before clearing the overlay. **Emergency Hide** immediately clears the connected overlay without confirmation. If the network is down, hide the source in LIVE Studio itself.
 5. The controller displays Roman numerals for revealed positions. The selected images stay on the overlay device. To practise before signing in, use **Open local rehearsal** on the controller. This uses an independent reading and sends no live commands.
 
 ## Timing and sound
 
-**New Reading** plays the opening automatically. Gold sparkles gather into a large card back, which shrinks to the middle before two backs slide out to the left and right. The opening uses Visual delay, Gold dissolve and two Move & return intervals (3.9 seconds by default after loading). Wait for **Next · Reveal first card**. Reset still deals immediately after loading, and refreshing a saved spread skips the opening.
+**New Reading** plays the opening automatically. Gold sparkles gather into a large card back, which shrinks to the middle before two backs slide out to the left and right. The opening uses Visual delay, Gold dissolve and two Move & return intervals (3.9 seconds by default after loading). Wait for **Next · Reveal first card**. First load and Reset leave the source transparent until New Reading. Refreshing an active spread restores it without replaying the opening.
 
 Expand **Animation timings**. Values are milliseconds, saved in this controller browser, and applied on the next cue. Visual delay postpones the start of a reveal or outro. It cannot compensate for a picture that is already late. In that case delay the sound in Ableton. The rest of the motion settings, card sizes, placement and particle count are in [settings.js](settings.js). Default reveal time is 6.3 seconds plus delay. Keep the source active to avoid browser frame throttling.
 
